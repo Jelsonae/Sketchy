@@ -103,16 +103,27 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, {"name": user[1] if user else None})
             path, _, view = self.path.partition("?")
             if path == "/api/drawings":
-                uid = user[0] if user else 0
-                where = {"": "", "mine": "WHERE d.user_id = :uid",
-                         "liked": "WHERE EXISTS(SELECT 1 FROM likes l WHERE l.drawing_id = d.id AND l.user_id = :uid)"}.get(view)
-                if where is None:
+                               queries = {
+                    "": "SELECT d.id, d.title, d.image, u.name, d.user_id = :uid, "
+                        "(SELECT COUNT(*) FROM likes l WHERE l.drawing_id = d.id), "
+                        "EXISTS(SELECT 1 FROM likes l WHERE l.drawing_id = d.id AND l.user_id = :uid) "
+                        "FROM drawings d JOIN users u ON u.id = d.user_id ORDER BY d.id DESC LIMIT 30",
+                    "mine": "SELECT d.id, d.title, d.image, u.name, d.user_id = :uid, "
+                            "(SELECT COUNT(*) FROM likes l WHERE l.drawing_id = d.id), "
+                            "EXISTS(SELECT 1 FROM likes l WHERE l.drawing_id = d.id AND l.user_id = :uid) "
+                            "FROM drawings d JOIN users u ON u.id = d.user_id WHERE d.user_id = :uid ORDER BY d.id DESC LIMIT 30",
+                    "liked": "SELECT d.id, d.title, d.image, u.name, d.user_id = :uid, "
+                             "(SELECT COUNT(*) FROM likes l WHERE l.drawing_id = d.id), "
+                             "EXISTS(SELECT 1 FROM likes l WHERE l.drawing_id = d.id AND l.user_id = :uid) "
+                             "FROM drawings d JOIN users u ON u.id = d.user_id "
+                             "WHERE EXISTS(SELECT 1 FROM likes l WHERE l.drawing_id = d.id AND l.user_id = :uid) "
+                             "ORDER BY d.id DESC LIMIT 30",
+                }
+                sql = queries.get(view)
+                if sql is None:
                     return self.send(404, {"error": "Vue inconnue."})
-                rows = con.execute(f"""SELECT d.id, d.title, d.image, u.name, d.user_id = :uid,
-                    (SELECT COUNT(*) FROM likes l WHERE l.drawing_id = d.id),
-                    EXISTS(SELECT 1 FROM likes l WHERE l.drawing_id = d.id AND l.user_id = :uid)
-                    FROM drawings d JOIN users u ON u.id = d.user_id {where} ORDER BY d.id DESC LIMIT 30""", {"uid": uid}).fetchall()
-                keys = ("id", "title", "image", "author", "mine", "likes", "liked")
+                rows = con.execute(sql, {"uid": uid}).fetchall()
+                            keys = ("id", "title", "image", "author", "mine", "likes", "liked")
                 return self.send(200, [dict(zip(keys, row)) for row in rows])
         self.send(404, {"error": "Page introuvable."})
 
