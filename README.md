@@ -82,6 +82,8 @@ sketchy/
 │   └── test_app.py
 ├── app.yaml
 ├── wasmer.toml
+├── requirements.txt
+├── Procfile
 ├── .gitignore
 ├── .editorconfig
 ├── LICENSE
@@ -107,7 +109,11 @@ Ne publie jamais de mot de passe, de jeton GitHub ou de fichier `.env`.
 
 ## Déployer sur Wasmer
 
-Le projet contient déjà `wasmer.toml` et `app.yaml`.
+Le projet contient `wasmer.toml`, `app.yaml`, un `requirements.txt` (pour que le détecteur Python reconnaisse le projet) et un `Procfile` (qui indique la commande de démarrage du serveur).
+
+Pour l'import Git depuis le tableau de bord Wasmer, reconnecte le dépôt après avoir envoyé ces fichiers sur GitHub. Anybuild devrait alors reconnaître le projet comme une application Python et utiliser la commande `web` du `Procfile` : `python src/main.py`.
+
+Le déploiement réel doit encore être vérifié dans les journaux Wasmer ; la détection du langage ne garantit pas à elle seule que toutes les fonctionnalités serveur et le stockage SQLite fonctionneront en production.
 
 1. Installer Wasmer CLI et se connecter :
 
