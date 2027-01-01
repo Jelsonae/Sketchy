@@ -4,7 +4,6 @@ from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import quote, unquote
-from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parent.parent
 STATIC = {  # liste blanche : aucun autre fichier ne peut être lu
@@ -103,7 +102,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, {"name": user[1] if user else None})
             path, _, view = self.path.partition("?")
             if path == "/api/drawings":
-                               queries = {
+                uid = user[0] if user else 0
+                queries = {
                     "": "SELECT d.id, d.title, d.image, u.name, d.user_id = :uid, "
                         "(SELECT COUNT(*) FROM likes l WHERE l.drawing_id = d.id), "
                         "EXISTS(SELECT 1 FROM likes l WHERE l.drawing_id = d.id AND l.user_id = :uid) "
@@ -123,7 +123,7 @@ class Handler(BaseHTTPRequestHandler):
                 if sql is None:
                     return self.send(404, {"error": "Vue inconnue."})
                 rows = con.execute(sql, {"uid": uid}).fetchall()
-                            keys = ("id", "title", "image", "author", "mine", "likes", "liked")
+                keys = ("id", "title", "image", "author", "mine", "likes", "liked")
                 return self.send(200, [dict(zip(keys, row)) for row in rows])
         self.send(404, {"error": "Page introuvable."})
 
