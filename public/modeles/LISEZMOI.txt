@@ -1,0 +1,3 @@
+Dépose ici tes images modèles (.png, .jpg ou .webp) : tout le monde les verra dans l'atelier.
+Le nom du fichier sert de titre. N'utilise que tes dessins ou des images sous licence libre.
+Après un ajout, renvoie sur GitHub et relance "wasmer deploy".

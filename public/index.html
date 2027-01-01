@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sketchy, apprends à dessiner</title>
+<link rel="stylesheet" href="/style.css"><link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon.svg">
+</head>
+<body>
+<header><h1>Sketchy</h1>
+  <nav><button data-page="studio">Atelier</button><button data-page="gallery">Galerie</button><button data-page="profile">Mon profil</button></nav>
+  <span id="who"></span><button id="logout" hidden>Se déconnecter</button></header>
+<p id="message" role="alert"></p>
+<main id="studio">
+  <aside class="panel">
+    <div id="tools" role="toolbar" aria-label="Outils"></div>
+    <select id="tool" hidden>
+      <option value="pen">Stylo</option><option value="pencil">Crayon</option><option value="ink">Plume</option>
+      <option value="marker">Feutre</option><option value="spray">Aéro</option><option value="fill">Remplir</option>
+      <option value="eraser">Gomme</option><option value="soft">Douce</option><option value="wipe">Zone</option>
+      <option value="line">Ligne</option><option value="rect">Rectangle</option><option value="ellipse">Ellipse</option>
+    </select>
+  </aside>
+  <div class="stage">
+    <div class="bar">
+      <button id="undo" title="Ctrl + Z">↶ Annuler</button><button id="redo" title="Ctrl + Y">↷ Rétablir</button>
+      <button id="clear">Vider le calque</button>
+    </div>
+    <canvas id="board" width="500" height="500" aria-label="Zone de dessin"></canvas>
+    <h2>Choisis ta feuille</h2>
+    <div id="papers"></div>
+    <h2>Images modèles</h2>
+    <label class="add">+ Ajouter mon image<input type="file" id="addModel" accept="image/png,image/jpeg,image/webp" hidden></label>
+    <div id="library"></div>
+  </div>
+  <aside class="panel">
+    <h2>Pinceau</h2>
+    <div id="swatches" aria-label="Couleurs rapides"></div>
+    <label class="inline">Autre couleur <input type="color" id="color" value="#23262b"></label>
+    <label>Épaisseur <input type="range" id="size" min="1" max="50" value="5"></label>
+    <label>Calque <select id="layer"><option value="0">Croquis</option><option value="1" selected>Encrage</option></select></label>
+    <label class="inline">Symétrie <input type="checkbox" id="mirror"></label>
+    <details><summary>Calquer une image</summary>
+      <input type="file" id="file" accept="image/*">
+      <label>Opacité <input type="range" id="refAlpha" min="0" max="1" step="0.05" value="0.4"></label>
+      <label>Taille <input type="range" id="refZoom" min="0.2" max="3" step="0.05" value="1"></label>
+      <label>Gauche / droite <input type="range" id="refX" min="-300" max="300" value="0"></label>
+      <label>Haut / bas <input type="range" id="refY" min="-300" max="300" value="0"></label>
+    </details>
+    <details open><summary>Partager</summary>
+      <form id="publish"><input id="title" placeholder="Titre du dessin" maxlength="60" required><button class="main">Publier</button></form>
+      <button id="download">Télécharger en PNG</button>
+    </details>
+  </aside>
+</main>
+<main id="gallery" hidden><h2>Galerie</h2><div class="pins"></div></main>
+<main id="profile" hidden>
+  <form id="auth"><h2>Mon compte</h2>
+    <input id="name" placeholder="Pseudo" autocomplete="username" required>
+    <input id="password" type="password" placeholder="Mot de passe (8 caractères min.)" autocomplete="current-password" required>
+    <div class="row"><button value="login">Se connecter</button><button value="register">Créer mon compte</button></div>
+  </form>
+  <div id="tabs" class="row"><button data-view="mine">Mes dessins</button><button data-view="liked">Mes likes</button></div>
+  <div class="pins"></div>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
