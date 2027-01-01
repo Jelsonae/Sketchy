@@ -36,9 +36,9 @@ class AppTest(unittest.TestCase):
 
     def test_source_is_not_served(self):
         self.assertEqual(self.call("/../src/main.py")[0], 404)
-
     def test_account_and_publish(self):
-        user = {"name": "amine_test", "password": "motdepasse123"}
+        secret = "x" * 12
+        user = {"name": "amine_test", "password": secret}
         drawing = {"title": "Essai", "image": "data:image/png;base64,iVBORw0KGgo="}
         self.assertEqual(self.call("/api/drawings", drawing)[0], 401)
         status, headers = self.call("/api/register", user)
@@ -48,7 +48,7 @@ class AppTest(unittest.TestCase):
         self.assertEqual(self.call("/api/like", {"id": 1}, cookie)[0], 200)
         self.assertEqual(self.call("/api/drawings?liked", cookie=cookie)[0], 200)
         self.assertEqual(self.call("/api/delete", {"id": 1}, cookie)[0], 200)
-        self.assertEqual(self.call("/api/login", {**user, "password": "mauvais-mot"})[0], 401)
+        self.assertEqual(self.call("/api/login", {**user, "password": "bad-" + secret})[0], 401)
 
 if __name__ == "__main__":
     unittest.main()
